@@ -1,0 +1,86 @@
+---
+title: "ML_R"
+author: "NavyaSonti"
+date: "10/10/2022"
+output: html_document
+---
+## 
+##  Basic R Decision Trees Tutorial for 
+##  Mixed data types on a CLEAN record dataset
+##  and a numeric text corpus
+```{r}
+library(rpart)  
+library(rattle)
+library(rpart.plot)
+library(RColorBrewer)
+library(Cairo)
+library(network)
+library(ggplot2)
+library(slam)
+library(quanteda)
+library(proxy)
+library(stringr)
+library(textmineR)
+library(igraph)
+```
+
+```{r}
+df<-read.csv('StudentSummerProgramDataClean_3_Labels.csv')
+```
+```{r}
+df$Gender<-factor(df$Gender)
+df$State<-factor(df$State)
+df$Decision<-factor(df$Decision)
+```
+```{r}
+df
+```
+
+```{r}
+(every7_indexes<-seq(1,nrow(df),7))
+```
+
+```{r}
+(df_Test<-df[every7_indexes, ])
+(df_Train<-df[-every7_indexes, ])
+```
+```{r}
+(DF_TestLabels<-df_Test$Decision )
+DF_Test<-subset(df_Test, select = -c(Decision))
+head(DF_Test)
+```
+
+```{r}
+fitR <- rpart(df_Train$Decision ~ GPA + Gender ++ TestScore + WritingScore + State + WorkExp, data = df_Train, method="class")
+summary(fitR)
+```
+
+
+
+
+```{r}
+# Predict test Scores
+predictedR= predict(fitR,DF_Test, type="class")
+
+
+## Confusion Matrix
+table(predictedR,DF_TestLabels)
+
+#Error
+error<-1-sum(diag(table))/sum(table)
+error
+
+## VIS..................
+fancyRpartPlot(fitR)
+```
+```{r}
+predict(fitR)
+```
+
+```{r}
+## Save the Decision Tree as a jpg image
+jpeg("DecisionTree_Students.jpg")
+fancyRpartPlot(fitR)
+dev.off()
+```
+
